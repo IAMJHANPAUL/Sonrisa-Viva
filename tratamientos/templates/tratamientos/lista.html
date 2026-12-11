@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Tratamientos | Sonrisa Viva{% endblock %}
+{% block content %}
+<div class="encabezado">
+    <h1>Seguimiento de tratamientos</h1>
+    {% if es_admin or es_odontologo %}<a class="btn" href="{% url 'tratamientos:crear' %}">+ Nuevo tratamiento</a>{% endif %}
+</div>
+<form method="get" class="filtros">
+    <select name="estado">
+        <option value="">Todos los estados</option>
+        {% for codigo, etiqueta in estados %}
+        <option value="{{ codigo }}" {% if codigo == estado %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+    </select>
+    <button class="btn btn-sm" type="submit">Filtrar</button>
+</form>
+<table class="tabla">
+    <thead><tr><th>Paciente</th><th>Servicio</th><th>Odontólogo</th><th>Inicio</th><th>Avance</th><th>Estado</th></tr></thead>
+    <tbody>
+    {% for t in tratamientos %}
+    <tr>
+        <td><a href="{% url 'tratamientos:detalle' t.pk %}">{{ t.paciente.nombre_completo }}</a></td>
+        <td>{{ t.servicio }}</td>
+        <td>{{ t.odontologo.get_full_name|default:t.odontologo.username }}</td>
+        <td>{{ t.fecha_inicio|date:"d/m/Y" }}</td>
+        <td><span class="barra barra-mini"><span style="width: {{ t.avance }}%"></span></span> {{ t.avance }}%</td>
+        <td>{{ t.get_estado_display }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="6" class="vacio">No hay tratamientos registrados.</td></tr>{% endfor %}
+    </tbody>
+</table>
+{% endblock %}

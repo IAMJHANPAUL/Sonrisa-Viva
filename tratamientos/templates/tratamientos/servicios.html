@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Servicios | Sonrisa Viva{% endblock %}
+{% block content %}
+<div class="encabezado">
+    <h1>Catálogo de servicios</h1>
+    {% if es_admin %}<a class="btn" href="{% url 'tratamientos:servicio_crear' %}">+ Nuevo servicio</a>{% endif %}
+</div>
+<table class="tabla">
+    <thead><tr><th>Servicio</th><th>Duración</th><th>Precio</th><th>Estado</th>{% if es_admin %}<th>Acciones</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for s in servicios %}
+    <tr>
+        <td><strong>{{ s.nombre }}</strong><br><small>{{ s.descripcion }}</small></td>
+        <td>{{ s.duracion_min }} min</td><td>S/ {{ s.precio }}</td>
+        <td>{% if s.activo %}Activo{% else %}Inactivo{% endif %}</td>
+        {% if es_admin %}
+        <td class="acciones-fila">
+            <a href="{% url 'tratamientos:servicio_editar' s.pk %}">Editar</a>
+            <form method="post" action="{% url 'tratamientos:servicio_eliminar' s.pk %}"
+                  onsubmit="return confirm('¿Eliminar este servicio?');">
+                {% csrf_token %}<button class="btn btn-peligro btn-sm" type="submit">Eliminar</button>
+            </form>
+        </td>
+        {% endif %}
+    </tr>
+    {% empty %}<tr><td colspan="5" class="vacio">No hay servicios registrados.</td></tr>{% endfor %}
+    </tbody>
+</table>
+{% endblock %}

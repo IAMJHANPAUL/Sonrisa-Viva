@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Tratamiento | Sonrisa Viva{% endblock %}
+{% block content %}
+<div class="encabezado">
+    <h1>{{ tratamiento.servicio }}</h1>
+    {% if es_admin or es_odontologo %}<a class="btn btn-sm" href="{% url 'tratamientos:editar' tratamiento.pk %}">Editar</a>{% endif %}
+</div>
+<section class="panel ficha">
+    <p><strong>Paciente:</strong> <a href="{% url 'pacientes:detalle' tratamiento.paciente.pk %}">{{ tratamiento.paciente.nombre_completo }}</a></p>
+    <p><strong>Odontólogo:</strong> {{ tratamiento.odontologo.get_full_name|default:tratamiento.odontologo.username }}</p>
+    <p><strong>Estado:</strong> {{ tratamiento.get_estado_display }}</p>
+    <p><strong>Inicio:</strong> {{ tratamiento.fecha_inicio|date:"d/m/Y" }}
+       {% if tratamiento.fecha_fin %}· <strong>Fin:</strong> {{ tratamiento.fecha_fin|date:"d/m/Y" }}{% endif %}</p>
+    <p><strong>Diagnóstico:</strong> {{ tratamiento.diagnostico }}</p>
+    <p><strong>Avance:</strong> {{ seguimientos|length }} de {{ tratamiento.sesiones_previstas }} sesiones ({{ tratamiento.avance }}%)
+       <span class="barra"><span style="width: {{ tratamiento.avance }}%"></span></span></p>
+</section>
+
+<h2>Historial de seguimiento</h2>
+{% for s in seguimientos %}
+<article class="panel seguimiento">
+    <header>{{ s.fecha|date:"d/m/Y" }} · <small>{{ s.registrado_por.get_full_name|default:s.registrado_por.username }}</small></header>
+    <p>{{ s.descripcion }}</p>
+</article>
+{% empty %}<p class="vacio">Aún no se registran atenciones.</p>{% endfor %}
+
+{% if es_admin or es_odontologo or es_asistente %}
+<h3>Registrar atención</h3>
+<form method="post" action="{% url 'tratamientos:seguimiento_crear' tratamiento.pk %}" class="formulario">
+    {% csrf_token %}
+    {% for campo in form %}
+    <div class="campo"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}</div>
+    {% endfor %}
+    <div class="acciones"><button class="btn" type="submit">Guardar seguimiento</button></div>
+</form>
+{% endif %}
+{% endblock %}

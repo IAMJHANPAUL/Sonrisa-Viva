@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Citas | Sonrisa Viva{% endblock %}
+{% block content %}
+<div class="encabezado">
+    <h1>{% if es_odontologo %}Mi agenda{% else %}Agenda de citas{% endif %}</h1>
+    {% if es_admin or es_recepcion %}<a class="btn" href="{% url 'citas:crear' %}">+ Programar cita</a>{% endif %}
+</div>
+<form method="get" class="filtros">
+    <label>Fecha <input type="date" name="fecha" value="{{ fecha }}"></label>
+    <select name="estado">
+        <option value="">Todos los estados</option>
+        {% for codigo, etiqueta in estados %}
+        <option value="{{ codigo }}" {% if codigo == estado %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+    </select>
+    <button class="btn btn-sm" type="submit">Filtrar</button>
+    <a class="btn btn-claro btn-sm" href="{% url 'citas:lista' %}">Limpiar</a>
+</form>
+{% if not fecha %}<p class="nota">Se muestran las citas desde hoy en adelante. Elija una fecha para ver otro día.</p>{% endif %}
+<table class="tabla">
+    <thead><tr><th>Fecha y hora</th><th>Paciente</th><th>Servicio</th><th>Odontólogo</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    {% for c in pagina %}
+    <tr>
+        <td>{{ c.fecha_hora|date:"d/m/Y H:i" }}</td>
+        <td><a href="{% url 'pacientes:detalle' c.paciente.pk %}">{{ c.paciente.nombre_completo }}</a></td>
+        <td>{{ c.servicio }}</td>
+        <td>{{ c.odontologo.get_full_name|default:c.odontologo.username }}</td>
+        <td><span class="etiqueta est-{{ c.estado }}">{{ c.get_estado_display }}</span></td>
+        <td class="acciones-fila">
+            {% if es_admin or es_recepcion %}<a href="{% url 'citas:editar' c.pk %}">Editar</a>{% endif %}
+            {% if es_admin or es_recepcion or es_odontologo %}
+            <form method="post" action="{% url 'citas:cambiar_estado' c.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <select name="estado" onchange="this.form.submit()" aria-label="Cambiar estado">
+                    <option value="">Cambiar estado…</option>
+                    {% for codigo, etiqueta in estados %}<option value="{{ codigo }}">{{ etiqueta }}</option>{% endfor %}
+                </select>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="vacio">No hay citas para los filtros seleccionados.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% include "components/paginacion.html" %}
+{% endblock %}

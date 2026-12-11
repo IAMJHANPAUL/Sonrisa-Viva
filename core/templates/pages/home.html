@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Inicio | Clínica Dental Sonrisa Viva{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>{{ nombre_negocio }}</h1>
+    <p>{{ mensaje }}</p>
+    {% if not rol %}<a class="btn" href="{% url 'login' %}">Acceso del personal</a>{% endif %}
+</section>
+
+{% if rol %}
+<section>
+    <h2>Panel de control</h2>
+    <div class="tarjetas">
+        <div class="tarjeta"><span class="cifra">{{ citas_hoy|length }}</span>Citas de hoy</div>
+        <div class="tarjeta"><span class="cifra">{{ citas_pendientes }}</span>Citas pendientes</div>
+        <div class="tarjeta"><span class="cifra">{{ total_pacientes }}</span>Pacientes activos</div>
+        <div class="tarjeta"><span class="cifra">{{ tratamientos_en_curso }}</span>Tratamientos en curso</div>
+    </div>
+
+    <h3>Agenda de hoy</h3>
+    {% if citas_hoy %}
+    <table class="tabla">
+        <thead><tr><th>Hora</th><th>Paciente</th><th>Servicio</th><th>Odontólogo</th><th>Estado</th></tr></thead>
+        <tbody>
+        {% for cita in citas_hoy %}
+        <tr>
+            <td>{{ cita.fecha_hora|time:"H:i" }}</td>
+            <td><a href="{% url 'pacientes:detalle' cita.paciente.pk %}">{{ cita.paciente.nombre_completo }}</a></td>
+            <td>{{ cita.servicio }}</td>
+            <td>{{ cita.odontologo.get_full_name|default:cita.odontologo.username }}</td>
+            <td><span class="etiqueta est-{{ cita.estado }}">{{ cita.get_estado_display }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">No hay citas programadas para hoy.</p>
+    {% endif %}
+</section>
+{% endif %}
+
+<section>
+    <h2>Nuestros servicios</h2>
+    <div class="tarjetas">
+        {% for servicio in servicios %}
+        <div class="tarjeta tarjeta-servicio">
+            <h3>{{ servicio.nombre }}</h3>
+            <p>{{ servicio.descripcion }}</p>
+            <p><strong>S/ {{ servicio.precio }}</strong> · {{ servicio.duracion_min }} min</p>
+        </div>
+        {% empty %}
+        <p class="vacio">Pronto publicaremos nuestro catálogo de servicios.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

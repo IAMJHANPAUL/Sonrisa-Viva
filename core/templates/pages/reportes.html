@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Reportes | Sonrisa Viva{% endblock %}
+{% block content %}
+<h1>Reportes básicos</h1>
+<form method="get" class="filtros">
+    <label>Desde <input type="date" name="desde" value="{{ desde }}"></label>
+    <label>Hasta <input type="date" name="hasta" value="{{ hasta }}"></label>
+    <button class="btn btn-sm" type="submit">Filtrar</button>
+    <a class="btn btn-claro btn-sm" href="{% url 'reportes' %}">Limpiar</a>
+</form>
+
+<div class="tarjetas">
+    <div class="tarjeta"><span class="cifra">{{ total_citas }}</span>Citas en el periodo</div>
+    <div class="tarjeta"><span class="cifra">{{ atendidas }}</span>Atendidas</div>
+    <div class="tarjeta"><span class="cifra">{{ tasa_atencion }}%</span>Tasa de atención</div>
+    <div class="tarjeta"><span class="cifra">{{ inasistencias }}</span>Inasistencias</div>
+</div>
+
+<div class="rejilla">
+    {% include "components/barras.html" with titulo="Citas por estado" filas=por_estado campo="nombre" %}
+    {% include "components/barras.html" with titulo="Servicios con mayor demanda (citas)" filas=por_servicio campo="servicio__nombre" %}
+    {% include "components/barras.html" with titulo="Citas por odontólogo" filas=por_odontologo campo="odontologo__username" %}
+    {% include "components/barras.html" with titulo="Horas con más citas" filas=por_hora campo="hora" sufijo=":00 h" %}
+    {% include "components/barras.html" with titulo="Tratamientos más frecuentes" filas=trat_servicio campo="servicio__nombre" %}
+    {% include "components/barras.html" with titulo="Tratamientos por estado" filas=trat_estado campo="nombre" %}
+</div>
+{% endblock %}

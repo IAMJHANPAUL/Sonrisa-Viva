@@ -1,0 +1,17 @@
+<section class="panel">
+    <h3>{{ titulo }}</h3>
+    {% for fila in filas %}
+    <div class="barra-fila">
+        <span class="barra-etiqueta">
+            {% if campo == "nombre" %}{{ fila.nombre }}
+            {% elif campo == "servicio__nombre" %}{{ fila.servicio__nombre }}
+            {% elif campo == "odontologo__username" %}{{ fila.odontologo__first_name }} {{ fila.odontologo__last_name }}
+            {% elif campo == "hora" %}{{ fila.hora }}{{ sufijo }}{% endif %}
+        </span>
+        <span class="barra"><span style="width: {{ fila.pct }}%"></span></span>
+        <span class="barra-valor">{{ fila.total }}</span>
+    </div>
+    {% empty %}
+    <p class="vacio">Sin datos.</p>
+    {% endfor %}
+</section>

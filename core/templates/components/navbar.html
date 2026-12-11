@@ -1,0 +1,29 @@
+<nav class="navbar">
+    <a href="{% url 'home' %}" class="navbar-brand">🦷 Sonrisa Viva</a>
+
+    <ul class="navbar-menu">
+        <li><a href="{% url 'home' %}">Inicio</a></li>
+        {% if rol %}
+        <li><a href="{% url 'pacientes:lista' %}">Pacientes</a></li>
+        <li><a href="{% url 'citas:lista' %}">Citas</a></li>
+        <li><a href="{% url 'tratamientos:lista' %}">Tratamientos</a></li>
+        <li><a href="{% url 'tratamientos:servicios' %}">Servicios</a></li>
+        {% if es_admin %}
+        <li><a href="{% url 'reportes' %}">Reportes</a></li>
+        <li><a href="{% url 'admin:index' %}">Administración</a></li>
+        {% endif %}
+        {% endif %}
+    </ul>
+
+    <div class="navbar-usuario">
+        {% if user.is_authenticated %}
+        <span>{{ user.get_full_name|default:user.username }} · {{ rol_nombre|default:"Sin rol" }}</span>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-claro btn-sm">Salir</button>
+        </form>
+        {% else %}
+        <a class="btn btn-claro btn-sm" href="{% url 'login' %}">Iniciar sesión</a>
+        {% endif %}
+    </div>
+</nav>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión | Sonrisa Viva{% endblock %}
+{% block content %}
+<h1>Acceso del personal</h1>
+<form method="post" class="formulario formulario-estrecho">
+    {% csrf_token %}
+    {% if form.errors %}
+    <div class="mensaje mensaje-error">Usuario o contraseña incorrectos. Inténtelo nuevamente.</div>
+    {% endif %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <div class="campo"><label for="id_username">Usuario</label>{{ form.username }}</div>
+    <div class="campo"><label for="id_password">Contraseña</label>{{ form.password }}</div>
+    <div class="acciones"><button type="submit" class="btn">Ingresar</button></div>
+</form>
+{% endblock %}

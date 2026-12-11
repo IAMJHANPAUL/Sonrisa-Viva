@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Pacientes | Sonrisa Viva{% endblock %}
+{% block content %}
+<div class="encabezado">
+    <h1>Pacientes</h1>
+    {% if es_admin or es_recepcion %}<a class="btn" href="{% url 'pacientes:crear' %}">+ Nuevo paciente</a>{% endif %}
+</div>
+<form method="get" class="filtros">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por DNI, nombre o apellido">
+    <select name="estado">
+        <option value="">Activos</option>
+        <option value="inactivos" {% if request.GET.estado == "inactivos" %}selected{% endif %}>Inactivos</option>
+    </select>
+    <button class="btn btn-sm" type="submit">Buscar</button>
+</form>
+<table class="tabla">
+    <thead><tr><th>DNI</th><th>Paciente</th><th>Edad</th><th>Teléfono</th><th></th></tr></thead>
+    <tbody>
+    {% for p in pagina %}
+    <tr>
+        <td>{{ p.dni }}</td><td>{{ p.apellidos }}, {{ p.nombres }}</td><td>{{ p.edad }}</td><td>{{ p.telefono }}</td>
+        <td><a href="{% url 'pacientes:detalle' p.pk %}">Ver ficha</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="vacio">No se encontraron pacientes.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% include "components/paginacion.html" %}
+{% endblock %}
